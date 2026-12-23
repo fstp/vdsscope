@@ -1,0 +1,94 @@
+version: '3'
+
+# Taskfile (go-task, https://taskfile.dev) for vdsscope.
+# Run from the repo root on burken:   task --list
+#
+# `task` is ~/bin/task and uv is an asdf shim, neither is on PATH in a bare
+# non-login shell. The UV var prepends the paths the uv shim needs, so every
+# task works from an interactive terminal and from a plain SSH command alike
+# (`~/bin/task ...` when task itself is not on PATH).
+
+vars:
+  CAPTURES_DIR: captures
+  UV: 'env PATH="$HOME/bin:$HOME/.asdf/shims:$HOME/.local/bin:$PATH" uv'
+
+tasks:
+  default:
+    desc: List the available tasks
+    cmds:
+      - 'PATH="$HOME/bin:$PATH" task --list'
+
+  setup:
+    desc: Create / refresh the uv environment (uv sync)
+    cmds:
+      - '{{.UV}} sync'
+
+  test:
+    desc: Run the test suite (no hardware needed)
+    cmds:
+      - '{{.UV}} run pytest'
+
+  hw-check:
+    desc: Connect to the scope and print device identity and settings
+    cmds:
+      - '{{.UV}} run owon hw-check'
+
+  demo:
+    desc: Write synthetic demo captures to captures/ (no hardware)
+    cmds:
+      - '{{.UV}} run owon demo {{.CAPTURES_DIR}}'
+
+  list:
+    desc: Summary table of captures in captures/ (also written to captures/index.csv)
+    cmds:
+      - '{{.UV}} run owon list {{.CAPTURES_DIR}} --csv {{.CAPTURES_DIR}}/index.csv'
+
+  capture:
+    desc: >-
+      Capture from the scope; extra args are passed to `owon capture`, e.g.
+      task capture -- --label "1 kHz PWM" --timebase 20ms
+      --ch1 range=10v,probe=10,coupling=DC,offset=0.5
+      --trigger source=CH1,condition=RISE,level=2.5v,position=0.5,sweep=ONCE
+    cmds:
+      - '{{.UV}} run owon capture --outdir {{.CAPTURES_DIR}} {{.CLI_ARGS}}'
+
+  inspect:
+    desc: Print metadata and measurements for one capture (FILE=captures/foo.h5)
+    requires:
+      vars: [FILE]
+    cmds:
+      - '{{.UV}} run owon inspect {{.FILE}}'
+
+  export:
+    desc: Export FILE to CSV, PNG and HTML sidecars next to it (FILE=captures/foo.h5)
+    requires:
+      vars: [FILE]
+    vars:
+      STEM:
+        sh: printf '%s' '{{.FILE}}' | sed 's/\.h5$//'
+    cmds:
+      - '{{.UV}} run owon export {{.FILE}} --csv {{.STEM}}.csv --png {{.STEM}}.png --html {{.STEM}}.html'
+
+  plot:
+    desc: Open the capture notebook in JupyterLab
+    aliases: [lab, notebook]
+    cmds:
+      - '{{.UV}} run jupyter lab notebooks/captures.ipynb'
+
+  nb-exec:
+    desc: Execute the notebook headlessly (output to /tmp, proves it runs)
+    cmds:
+      - '{{.UV}} run jupyter nbconvert --to notebook --execute notebooks/captures.ipynb --output /tmp/exec_captures.ipynb'
+
+  example:
+    desc: End-to-end check without hardware (tests, demo captures, list, export to /tmp)
+    cmds:
+      - task: test
+      - task: demo
+      - task: list
+      - '{{.UV}} run owon export {{.CAPTURES_DIR}}/demo_1khz_pwm_30.h5 --csv /tmp/demo_1khz_pwm_30.csv --png /tmp/demo_1khz_pwm_30.png --html /tmp/demo_1khz_pwm_30.html'
+
+  clean:
+    desc: Remove Python caches (never touches captures/)
+    cmds:
+      - rm -rf .pytest_cache src/vdsscope/__pycache__ tests/__pycache__

@@ -8,27 +8,48 @@ Small toolkit around the [OWON-VDS1022](https://github.com/florentbr/OWON-VDS102
 - plot in a notebook: interactive Plotly or static matplotlib
 - list / inspect / export captures from the command line
 
-## Quick start
+## Run it yourself
+
+Open a terminal on burken (or ssh in) and `cd ~/github/vdsscope`:
+
+```bash
+task --list          # every task below with a short description
+task setup           # uv sync (once per checkout / dependency change)
+task hw-check        # is the scope connected? prints identity and settings
+task capture -- --label "1 kHz PWM 30 %" --timebase 20ms \
+    --ch1 range=10v,probe=10,coupling=DC,offset=0.5 \
+    --trigger source=CH1,condition=RISE,level=2.5v,position=0.5,sweep=ONCE
+task list            # table of captures/ (writes captures/index.csv)
+task inspect FILE=captures/<file>.h5
+task export FILE=captures/<file>.h5      # sidecar .csv / .png / .html
+task plot            # JupyterLab on notebooks/captures.ipynb
+task test            # pytest, no hardware needed
+task example         # end-to-end check without hardware
+task demo            # write synthetic demo captures
+task nb-exec         # execute the notebook headlessly
+task clean           # drop Python caches (never touches captures/)
+```
+
+`task` is `~/bin/task` (go-task, https://taskfile.dev). In a non-login SSH shell where it is not
+on PATH, call `~/bin/task ...`. The Taskfile itself puts `~/bin`, the asdf shims and
+`~/.local/bin` in front of `uv`, so the tasks run the same from an interactive terminal and from
+a bare SSH command. `task capture` forwards everything after `--` to `owon capture`.
+
+### Raw uv commands (without Task)
 
 ```bash
 cd ~/github/vdsscope
 export PATH="$HOME/bin:$HOME/.asdf/shims:$HOME/.local/bin:$PATH"   # uv (asdf) in non-interactive shells
 uv sync
-
-# prove the toolchain without hardware:
+uv run pytest
+uv run owon hw-check
 uv run owon demo captures
 uv run owon list captures
 uv run owon export captures/demo_1khz_pwm_30.h5 --png /tmp/demo.png --html /tmp/demo.html --csv /tmp/demo.csv
-
-# notebook:
-uv run jupyter lab notebooks/captures.ipynb
-
-# live capture (scope plugged in):
 uv run owon capture --label "1 kHz PWM 30 %" --timebase 20ms \
     --ch1 range=10v,probe=10,coupling=DC,offset=0.5 \
     --trigger source=CH1,condition=RISE,level=1.65v,position=0.5,sweep=ONCE
-uv run owon hw-check
-uv run pytest
+uv run jupyter lab notebooks/captures.ipynb
 ```
 
 ## Python API
@@ -99,6 +120,7 @@ A capture is immutable once saved. CSV export (`cap.to_csv()` / `owon export --c
 ## Layout
 
 ```
+Taskfile.yml               task runner shortcuts (go-task; see "Run it yourself")
 src/vdsscope/capture.py    Capture / ChannelData, HDF5 save/load, CSV / DataFrame conversion
 src/vdsscope/device.py     Scope wrapper, ChannelSpec / TriggerSpec parsing, metadata
 src/vdsscope/measure.py    measurements and spectrum
