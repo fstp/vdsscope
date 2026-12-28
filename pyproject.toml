@@ -4,8 +4,8 @@ version = "0.1.0"
 description = "Capture, store and plot Owon VDS1022(I) oscilloscope measurements"
 requires-python = ">=3.12"
 dependencies = [
-    # Same Owon Python API commit as the local ~/github/OWON-VDS1022 checkout.
-    "vds1022 @ git+https://github.com/florentbr/OWON-VDS1022.git@4c67805713906c20b4414b4225fd293adea4cb05#subdirectory=api/python",
+    # Pinned Owon Python API commit from florentbr/OWON-VDS1022.
+    "vds1022 @ git+https://github.com/florentbr/OWON-VDS1022.git@a21cee14fc0807ce804657a26772784c4e47b5ef#subdirectory=api/python",
     "numpy>=2.0",
     "pandas>=2.2",
     "h5py>=3.11",

@@ -2391,7 +2391,7 @@ wheels = [
 [[package]]
 name = "vds1022"
 version = "1.1.5"
-source = { git = "https://github.com/florentbr/OWON-VDS1022.git?subdirectory=api%2Fpython&rev=4c67805713906c20b4414b4225fd293adea4cb05#4c67805713906c20b4414b4225fd293adea4cb05" }
+source = { git = "https://github.com/florentbr/OWON-VDS1022.git?subdirectory=api%2Fpython&rev=a21cee14fc0807ce804657a26772784c4e47b5ef#a21cee14fc0807ce804657a26772784c4e47b5ef" }
 dependencies = [
     { name = "bokeh" },
     { name = "numpy" },
@@ -2430,7 +2430,7 @@ requires-dist = [
     { name = "numpy", specifier = ">=2.0" },
     { name = "pandas", specifier = ">=2.2" },
     { name = "plotly", specifier = ">=6.0" },
-    { name = "vds1022", git = "https://github.com/florentbr/OWON-VDS1022.git?subdirectory=api%2Fpython&rev=4c67805713906c20b4414b4225fd293adea4cb05" },
+    { name = "vds1022", git = "https://github.com/florentbr/OWON-VDS1022.git?subdirectory=api%2Fpython&rev=a21cee14fc0807ce804657a26772784c4e47b5ef" },
 ]
 
 [package.metadata.requires-dev]
