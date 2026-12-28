@@ -135,6 +135,10 @@ def parse_channel_spec(spec) -> ChannelSpec:
     if isinstance(spec, str):
         spec = _split_spec(spec)
     if isinstance(spec, Mapping):
+        spec = {
+            str(k).strip().lower(): v.strip() if isinstance(v, str) else v
+            for k, v in spec.items()
+        }
         allowed = {"range", "probe", "coupling", "offset"}
         unknown = set(spec) - allowed
         if unknown:
@@ -201,6 +205,10 @@ def parse_trigger_spec(spec) -> TriggerSpec:
     if isinstance(spec, str):
         spec = _split_spec(spec)
     if isinstance(spec, Mapping):
+        spec = {
+            str(k).strip().lower(): v.strip() if isinstance(v, str) else v
+            for k, v in spec.items()
+        }
         allowed = {"source", "mode", "condition", "level", "position", "sweep", "width", "holdoff"}
         unknown = set(spec) - allowed
         if unknown:

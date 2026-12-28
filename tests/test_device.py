@@ -34,6 +34,9 @@ def test_channel_spec_parsing():
     s2 = parse_channel_spec({"range": "20v", "probe": "x10", "coupling": "ac", "offset": "20%"})
     assert s2.coupling == "AC"
     assert s2.offset == pytest.approx(0.2)
+    s3 = parse_channel_spec({" Range ": " 5v ", "COUPLING": " ac "})
+    assert s3.range == "5v"
+    assert s3.coupling == "AC"
     assert parse_channel_spec(s) is s
     with pytest.raises(ValueError):
         parse_channel_spec("range=10v,bogus=1")
@@ -58,6 +61,9 @@ def test_trigger_spec_parsing():
     slope = parse_trigger_spec("mode=SLOPE,condition=RISE_SUP,level=1v/2v")
     assert slope.level == ("1v", "2v")
     assert slope.meta()["level_v"] == [1.0, 2.0]
+    mapped = parse_trigger_spec({" SOURCE ": " ch2 ", "Condition": "fall"})
+    assert mapped.source == "CH2"
+    assert mapped.condition == "FALL"
 
 
 def test_scope_fetch_with_fake_device(tmp_path):
